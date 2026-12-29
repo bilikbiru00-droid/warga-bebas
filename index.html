@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>WARGA BEBAS — 3D Co-op Open-World Life Simulator</title>
+  <meta name="description" content="Game web 3D Co-op Open-World Life Simulator kota modern Indonesia. Main bareng teman, naik motor, nobar bioskop, ojol, dan nikmati sunset pantai." />
+
+  <!-- PWA & Mobile Meta -->
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="WARGA BEBAS" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- Toast Notifications -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- 1. AUTH SCREEN (PIN Keypad & e-KTP + Live 3D Avatar Customizer) -->
+  <section id="auth-screen" class="screen auth-bg">
+    <div class="auth-container">
+      <header class="brand-header">
+        <img src="./icons/icon-192.png" alt="Logo Warga Bebas" class="brand-logo" />
+        <div>
+          <h1>WARGA BEBAS</h1>
+          <p class="brand-sub">Kota 3D Co-op Open-World · Indonesia</p>
+        </div>
+      </header>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-tab="login">Masuk PIN 4 Angka</button>
+        <button type="button" class="auth-tab" data-tab="register">Daftar / Cetak e-KTP</button>
+      </div>
+
+      <div id="auth-error" class="auth-error hidden" role="alert"></div>
+
+      <!-- LOGIN PANEL: Cukup PIN 4 Angka -->
+      <div id="panel-login" class="auth-panel">
+        <p class="panel-hint">Masukkan PIN e-KTP 4 angka kamu untuk langsung masuk kota.</p>
+        <div id="pin-dots" class="pin-dots" aria-label="PIN 4 digit">
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+        </div>
+        <div class="keypad-grid">
+          <button type="button" class="keypad-btn" data-key="1">1</button>
+          <button type="button" class="keypad-btn" data-key="2">2</button>
+          <button type="button" class="keypad-btn" data-key="3">3</button>
+          <button type="button" class="keypad-btn" data-key="4">4</button>
+          <button type="button" class="keypad-btn" data-key="5">5</button>
+          <button type="button" class="keypad-btn" data-key="6">6</button>
+          <button type="button" class="keypad-btn" data-key="7">7</button>
+          <button type="button" class="keypad-btn" data-key="8">8</button>
+          <button type="button" class="keypad-btn" data-key="9">9</button>
+          <button type="button" class="keypad-btn keypad-fn" data-key="clear">C</button>
+          <button type="button" class="keypad-btn" data-key="0">0</button>
+          <button type="button" class="keypad-btn keypad-fn" data-key="del" aria-label="Hapus"><i data-lucide="delete"></i></button>
+        </div>
+      </div>
+
+      <!-- REGISTER PANEL: Realistic e-KTP + Live 3D Avatar Customizer -->
+      <div id="panel-register" class="auth-panel hidden">
+        <div class="register-grid">
+          <div class="ktp-col">
+            <!-- Realistic Humorous e-KTP Warga Bebas -->
+            <div class="ektp-card">
+              <div class="ektp-header">
+                <div class="ektp-prov">PROVINSI KOTA BEBAS</div>
+                <div class="ektp-city">KOTA ADMINISTRASI BEBAS</div>
+              </div>
+              <div class="ektp-body">
+                <div class="ektp-fields">
+                  <div class="ektp-nik-row">NIK <strong id="ktp-nik">3174080000000000</strong></div>
+                  <div class="ektp-row"><span>Nama</span><strong id="ktp-nama">NAMA WARGA</strong></div>
+                  <div class="ektp-row"><span>Alamat</span><strong>Perumahan Bersama Blok A</strong></div>
+                  <div class="ektp-row"><span>Status</span><strong>Warga Bebas Resmi</strong></div>
+                  <div class="ektp-row"><span>Kewarganegaraan</span><strong>WNI Santai</strong></div>
+                  <div class="ektp-pin-box">
+                    PIN MASUK: <strong id="ktp-pin">1234</strong>
+                    <button type="button" id="btn-reroll-pin" class="btn-tiny" title="Acak PIN baru">Acak</button>
+                  </div>
+                </div>
+                <div class="ektp-photo-col">
+                  <canvas id="ktp-photo-canvas" width="96" height="118"></canvas>
+                  <div class="ektp-sign">Kota Bebas</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Rotatable 3D Avatar Preview -->
+            <div class="avatar-preview-wrap">
+              <canvas id="avatar-preview-canvas"></canvas>
+              <label class="helmet-preview-check">
+                <input type="checkbox" id="preview-helmet-toggle" />
+                <span>Tes Helm</span>
+              </label>
+              <span class="preview-hint">Geser untuk putar 3D</span>
+            </div>
+          </div>
+
+          <div class="customizer-col">
+            <label class="field-lbl" for="reg-nama">Nama Panggilan</label>
+            <input id="reg-nama" type="text" class="input-field" maxlength="20" placeholder="Misal: Budi Santuy" autocomplete="off" />
+
+            <label class="field-lbl">Warna Kulit</label>
+            <div id="swatch-skin" class="swatch-row"></div>
+
+            <label class="field-lbl">Gaya Rambut</label>
+            <div id="hair-style-row" class="chip-row"></div>
+
+            <label class="field-lbl">Warna Rambut</label>
+            <div id="swatch-hair" class="swatch-row"></div>
+
+            <label class="field-lbl">Warna Jaket</label>
+            <div id="swatch-jacket" class="swatch-row"></div>
+
+            <label class="field-lbl">Warna Celana</label>
+            <div id="swatch-pants" class="swatch-row"></div>
+
+            <label class="field-lbl">Warna Helm</label>
+            <div id="swatch-helmet" class="swatch-row"></div>
+
+            <button type="button" id="btn-register-ktp" class="btn-primary btn-block">Cetak e-KTP &amp; Masuk Kota</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. ROOM LOBBY SCREEN -->
+  <section id="room-screen" class="screen auth-bg hidden">
+    <div class="lobby-container">
+      <div class="lobby-topbar">
+        <div class="user-chip">
+          <span id="lobby-user-dot" class="user-dot"></span>
+          <div>
+            <strong id="lobby-user-name">Warga</strong>
+            <div class="user-chip-sub"><span id="lobby-user-pin">PIN ----</span> · <span id="lobby-user-money">Rp 0</span></div>
+          </div>
+        </div>
+        <button type="button" id="btn-logout" class="btn-ghost btn-sm">Ganti Akun</button>
+      </div>
+
+      <!-- Lobby Hub -->
+      <div id="lobby-hub" class="lobby-grid">
+        <div class="glass-card">
+          <h2>Buat Room Baru</h2>
+          <p class="muted">Buat kota bareng maksimal 6 warga. Kode 5 huruf dibuat otomatis.</p>
+          <input id="input-room-name" type="text" class="input-field" maxlength="32" placeholder="Nama Room (mis. Nongkrong Malam)" />
+          <button type="button" id="btn-create-room" class="btn-primary btn-block">Buat Room Baru</button>
+
+          <hr class="divider" />
+          <h3>Gabung Pakai Kode</h3>
+          <div class="inline-row">
+            <input id="input-room-code" type="text" class="input-field code-input" maxlength="5" placeholder="KODE5" />
+            <button type="button" id="btn-join-code" class="btn-amber">Gabung</button>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-head">
+            <h2>Room Terbuka &amp; Aktif</h2>
+            <button type="button" id="btn-refresh-rooms" class="btn-ghost btn-sm"><i data-lucide="refresh-cw"></i></button>
+          </div>
+          <p class="muted">Room berstatus Aktif tetap bisa disusul (Late-Join) selama belum penuh!</p>
+          <div id="open-rooms-list" class="open-rooms-list">
+            <div class="empty-state">Memuat daftar room...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Waiting Room (Presence Roster) -->
+      <div id="waiting-room" class="glass-card hidden">
+        <div class="card-head">
+          <div>
+            <h2 id="waiting-room-name">Nama Room</h2>
+            <div class="waiting-code-row">
+              <span>Kode:</span>
+              <strong id="waiting-room-code" class="room-code-big">XXXXX</strong>
+              <button type="button" id="btn-copy-code" class="btn-ghost btn-sm">Salin</button>
+            </div>
+          </div>
+          <span id="waiting-count" class="count-badge">1 / 6 Warga</span>
+        </div>
+
+        <div id="waiting-members-list" class="members-grid"></div>
+        <p id="waiting-host-hint" class="muted" style="text-align:center;margin:12px 0;"></p>
+
+        <div class="btn-row">
+          <button type="button" id="btn-leave-waiting" class="btn-ghost">Keluar Room</button>
+          <button type="button" id="btn-start-game" class="btn-primary hidden">Mulai Main Bersama</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 3D GAME SCREEN & HUD -->
+  <section id="game-ui" class="hidden">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Top-Left Player Status Badge -->
+    <div class="hud-top-left">
+      <div class="hud-row">
+        <strong id="hud-name">Warga</strong>
+        <span id="hud-room" class="hud-room-tag">-----</span>
+        <span id="hud-wanted" class="wanted-stars hidden"></span>
+      </div>
+      <div id="hud-money" class="hud-money">Rp 50.000</div>
+      <div class="hud-bars">
+        <div class="bar-track" title="Stamina"><div id="hud-stamina" class="bar-fill stamina"></div></div>
+        <div id="hud-breath-wrap" class="bar-track hidden" title="Napas"><div id="hud-breath" class="bar-fill breath"></div></div>
+      </div>
+      <div class="hud-env">
+        <span id="hud-clock">15:48</span> · <span id="hud-weather">Cerah</span>
+      </div>
+    </div>
+
+    <!-- Top-Right Quick Icon Controls -->
+    <div class="hud-top-right">
+      <button type="button" id="btn-open-phone" class="icon-hud-btn" title="HP In-Game (M)"><i data-lucide="smartphone"></i></button>
+      <button type="button" id="btn-open-chat" class="icon-hud-btn" title="Chat (C)"><i data-lucide="message-circle"></i></button>
+      <button type="button" id="btn-open-emote" class="icon-hud-btn" title="Emote"><i data-lucide="smile"></i></button>
+      <button type="button" id="btn-toggle-mute" class="icon-hud-btn" title="Suara"><i data-lucide="volume-2"></i></button>
+      <button type="button" id="btn-exit-game" class="icon-hud-btn" title="Keluar Room"><i data-lucide="log-out"></i></button>
+    </div>
+
+    <!-- Emote Pop Strip -->
+    <div id="emote-bar" class="emote-bar hidden"></div>
+
+    <!-- Vehicle Speedometer HUD -->
+    <div id="vehicle-hud" class="vehicle-hud hidden">
+      <div class="veh-speed-wrap"><span id="veh-speed">0</span><small>km/h</small></div>
+      <div class="veh-info">
+        <span id="veh-name">Motor Matic</span>
+        <div class="bar-track"><div id="veh-fuel" class="bar-fill fuel"></div></div>
+      </div>
+    </div>
+
+    <!-- Bottom-Center Minecraft 5-Slot Hotbar -->
+    <div class="hotbar-container">
+      <button type="button" id="btn-use-item" class="btn-amber btn-sm hidden">PAKAI</button>
+      <div id="hotbar-slots" class="hotbar-slots"></div>
+    </div>
+
+    <!-- Mobile Touch Controls: Left Joystick -->
+    <div id="joystick-base" class="joystick-base" aria-label="Joystick Gerak">
+      <div id="joystick-knob" class="joystick-knob"></div>
+    </div>
+
+    <!-- Mobile Touch Controls: Right Action Pad -->
+    <div class="touch-actions">
+      <button type="button" id="btn-interact" class="act-btn act-interact hidden"><span id="btn-interact-label">INTERAKSI</span></button>
+      <div class="act-row">
+        <button type="button" id="btn-horn" class="act-btn act-sm" title="Klakson (H)"><i data-lucide="bell"></i></button>
+        <button type="button" id="btn-brake" class="act-btn act-sm act-red" title="Rem / Drift (Spasi)">REM</button>
+      </div>
+      <div class="act-row">
+        <button type="button" id="btn-jump-veh" class="act-btn act-sky" title="Naik / Lompat (F)">NAIK</button>
+        <button type="button" id="btn-run" class="act-btn act-amber" title="Lari / Gas (Shift)">GAS</button>
+      </div>
+    </div>
+
+    <!-- Chat Drawer -->
+    <div id="chat-drawer" class="chat-drawer hidden">
+      <div class="drawer-head">
+        <strong>Bubble Chat 3D</strong>
+        <button type="button" id="btn-close-chat" class="btn-ghost btn-sm"><i data-lucide="x"></i></button>
+      </div>
+      <div id="quick-chats" class="chip-row"></div>
+      <div class="inline-row" style="margin-top:8px">
+        <input id="chat-input" type="text" class="input-field" maxlength="90" placeholder="Ketik pesan..." />
+        <button type="button" id="btn-send-chat" class="btn-primary">Kirim</button>
+      </div>
+    </div>
+
+    <!-- HP In-Game Smartphone Overlay -->
+    <div id="phone-overlay" class="phone-overlay hidden">
+      <div class="phone-frame">
+        <div class="phone-top">
+          <strong>HP Warga</strong>
+          <button type="button" id="btn-close-phone" class="btn-ghost btn-sm"><i data-lucide="x"></i></button>
+        </div>
+        <div class="phone-tabs">
+          <button type="button" class="phone-tab active" data-app="ojol">Ojol</button>
+          <button type="button" class="phone-tab" data-app="map">Peta</button>
+          <button type="button" class="phone-tab" data-app="garage">Garasi</button>
+          <button type="button" class="phone-tab" data-app="wallet">Dompet</button>
+          <button type="button" class="phone-tab" data-app="race">Balap</button>
+        </div>
+        <div id="phone-app-body" class="phone-app-body"></div>
+      </div>
+    </div>
+
+    <!-- Generic Shop / Dealer / Bengkel / Lemari / Outfit Modal -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="drawer-head">
+          <h3 id="modal-title">Menu</h3>
+          <button type="button" id="btn-close-modal" class="btn-ghost btn-sm"><i data-lucide="x"></i></button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Bioskop Lt. 2 Nobar Overlay -->
+    <div id="cinema-overlay" class="cinema-overlay hidden">
+      <div class="cinema-card">
+        <div class="drawer-head">
+          <strong>Bioskop Lt. 2 — Layar Nobar Tersinkron</strong>
+          <button type="button" id="btn-cinema-close" class="btn-ghost btn-sm">Berdiri / Tutup</button>
+        </div>
+        <div id="cinema-video-stage" class="cinema-video-stage">
+          <div class="cinema-default-msg">Memutar layar default Bioskop Kota Bebas.<br />Tempel link YouTube atau URL .mp4 di bawah untuk nobar bareng!</div>
+        </div>
+        <div class="inline-row" style="margin-top:10px">
+          <input id="cinema-url-input" type="url" class="input-field" placeholder="Tempel link YouTube / URL video MP4..." />
+          <button type="button" id="btn-cinema-set-url" class="btn-amber">Ganti Film (Link)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fade Overlay (Sleep / Drowned / Busted) -->
+    <div id="fade-overlay" class="fade-overlay hidden">
+      <div id="fade-text" class="fade-text"></div>
+    </div>
+  </section>
+
+  <!-- Zero-build CDN Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <!-- App Modules -->
+  <script src="./config.js"></script>
+  <script src="./textures.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./auth.js"></script>
+  <script src="./room.js"></script>
+  <script src="./network.js"></script>
+  <script src="./game.js"></script>
+  <script>
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      WBAuth.init();
+      WBRoom.init();
+    });
+  </script>
+</body>
+</html>
